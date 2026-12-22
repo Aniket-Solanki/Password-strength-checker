@@ -1,37 +1,45 @@
-import { Analytics } from '@vercel/analytics/next'
 import type { Metadata, Viewport } from 'next'
-import { Geist, Geist_Mono } from 'next/font/google'
+import { Inter, JetBrains_Mono, Space_Grotesk } from 'next/font/google'
 import './globals.css'
 
-const geistSans = Geist({ variable: '--font-geist-sans', subsets: ['latin'] })
-const geistMono = Geist_Mono({
-  variable: '--font-geist-mono',
+const spaceGrotesk = Space_Grotesk({
+  variable: '--font-space-grotesk',
   subsets: ['latin'],
+  weight: ['500', '600', '700'],
+})
+const inter = Inter({
+  variable: '--font-inter',
+  subsets: ['latin'],
+})
+const jetbrainsMono = JetBrains_Mono({
+  variable: '--font-jetbrains-mono',
+  subsets: ['latin'],
+  weight: ['400', '600'],
 })
 
 export const metadata: Metadata = {
-  title: 'Password Strength Analyzer - Premium Security Checker',
-  description: 'Advanced password strength analyzer with real-time feedback, entropy calculation, and security recommendations. 100% client-side processing - no data transmission.',
-  keywords: 'password checker, password strength, security, cybersecurity, password analyzer',
-  generator: 'v0.app',
+  title: 'Password Strength Checker — local, private, honest',
+  description:
+    'Check password strength with entropy, pattern detection and crack-time estimates. Analysis runs entirely in your browser: passwords are never sent, logged or stored. Includes a random password and passphrase generator.',
+  keywords:
+    'password checker, password strength, entropy, passphrase generator, cybersecurity',
   icons: {
-    icon: [
-      {
-        url: '/icon.svg',
-        type: 'image/svg+xml',
-      },
-    ],
+    icon: [{ url: '/icon.svg', type: 'image/svg+xml' }],
   },
 }
 
 export const viewport: Viewport = {
-  colorScheme: 'dark',
-  themeColor: '#081120',
   width: 'device-width',
   initialScale: 1,
-  maximumScale: 5,
-  userScalable: true,
+  themeColor: [
+    { media: '(prefers-color-scheme: light)', color: '#ffffff' },
+    { media: '(prefers-color-scheme: dark)', color: '#050707' },
+  ],
 }
+
+// Runs before first paint: apply the saved theme, or the device preference,
+// so there is no flash of the wrong mode.
+const themeInitScript = `(function(){try{var t=localStorage.getItem('password-checker-theme');if(t==='dark'||(!t&&window.matchMedia('(prefers-color-scheme: dark)').matches)){document.documentElement.classList.add('dark')}}catch(e){}})()`
 
 export default function RootLayout({
   children,
@@ -39,10 +47,14 @@ export default function RootLayout({
   children: React.ReactNode
 }>) {
   return (
-    <html lang="en" className={`bg-background ${geistSans.variable} ${geistMono.variable}`}>
-      <body className="font-sans antialiased bg-background text-foreground">
+    <html
+      lang="en"
+      suppressHydrationWarning
+      className={`${spaceGrotesk.variable} ${inter.variable} ${jetbrainsMono.variable}`}
+    >
+      <body>
+        <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
         {children}
-        {process.env.NODE_ENV === 'production' && <Analytics />}
       </body>
     </html>
   )

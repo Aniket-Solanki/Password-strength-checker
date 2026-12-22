@@ -1,122 +1,57 @@
-'use client'
+import { ShieldCheck } from 'lucide-react'
+import type { PasswordAnalysis, PatternType } from '@/lib/passwordAnalysis'
 
-import { PasswordAnalysis, PatternResult } from '@/lib/passwordAnalysis'
-import { AlertTriangle, AlertCircle, Info } from 'lucide-react'
-
-interface PatternDetectionCardProps {
-  analysis: PasswordAnalysis | null
+const TYPE_LABELS: Record<PatternType, string> = {
+  common: 'Common password',
+  dictionary: 'Dictionary word',
+  keyboard: 'Keyboard walk',
+  sequence: 'Sequence',
+  repeat: 'Repeat',
+  date: 'Date / year',
+  leet: 'Leetspeak word',
 }
 
-export function PatternDetectionCard({ analysis }: PatternDetectionCardProps) {
-  if (!analysis || analysis.patterns.length === 0) return null
+const SEVERITY_STYLES = {
+  high: 'bg-danger-surface text-danger',
+  medium: 'bg-warning-surface text-warning',
+  low: 'bg-surface text-muted-foreground',
+} as const
 
-  const highSeverity = analysis.patterns.filter(p => p.severity === 'high')
-  const mediumSeverity = analysis.patterns.filter(p => p.severity === 'medium')
-  const lowSeverity = analysis.patterns.filter(p => p.severity === 'low')
-
-  const getSeverityIcon = (severity: string) => {
-    switch (severity) {
-      case 'high':
-        return <AlertTriangle className="w-5 h-5" />
-      case 'medium':
-        return <AlertCircle className="w-5 h-5" />
-      default:
-        return <Info className="w-5 h-5" />
-    }
-  }
-
-  const getSeverityColor = (severity: string) => {
-    switch (severity) {
-      case 'high':
-        return 'from-red-500 to-red-600'
-      case 'medium':
-        return 'from-amber-500 to-amber-600'
-      default:
-        return 'from-blue-500 to-blue-600'
-    }
-  }
-
+export function PatternDetectionCard({ analysis }: { analysis: PasswordAnalysis }) {
   return (
-    <div className="glass-card p-8">
-      <h2 className="text-lg font-semibold text-foreground mb-6">Detected Patterns</h2>
-
-      {(highSeverity.length > 0 || mediumSeverity.length > 0) && (
-        <div className="mb-6 p-4 bg-red-500/10 border border-red-500/30 rounded-lg">
-          <p className="text-sm text-red-200">
-            ⚠️ Warning: Your password contains predictable patterns. Consider making these changes:
-          </p>
-        </div>
-      )}
-
-      <div className="space-y-3">
-        {/* High severity */}
-        {highSeverity.map((pattern, index) => (
-          <div
-            key={`high-${index}`}
-            className="p-4 rounded-lg border bg-red-500/10 border-red-500/30 flex gap-3"
-          >
-            <AlertTriangle className="w-5 h-5 flex-shrink-0 text-red-400 mt-0.5" />
-            <div className="flex-1 min-w-0">
-              <p className="text-sm font-semibold text-red-200">
-                {pattern.type === 'dictionary' && 'Dictionary word detected'}
-                {pattern.type === 'keyboard' && 'Keyboard pattern detected'}
-                {pattern.type === 'repeated' && 'Repeated characters'}
-                {pattern.type === 'sequence' && 'Sequential characters'}
-              </p>
-              <p className="text-xs text-red-300 mt-1">
-                Pattern: <code className="bg-red-900/30 px-2 py-1 rounded">{pattern.pattern}</code> at position {pattern.position}
-              </p>
-              <p className="text-xs text-red-300/70 mt-1">
-                {pattern.type === 'dictionary' && 'Common words are easy to guess. Avoid using dictionary words.'}
-                {pattern.type === 'keyboard' && 'Keyboard patterns like QWERTY are commonly attacked. Use random characters instead.'}
-                {pattern.type === 'repeated' && 'Multiple repeated characters reduce entropy. Mix it up.'}
-                {pattern.type === 'sequence' && 'Sequential characters are predictable. Avoid ABC or 123 patterns.'}
-              </p>
-            </div>
-          </div>
-        ))}
-
-        {/* Medium severity */}
-        {mediumSeverity.map((pattern, index) => (
-          <div
-            key={`medium-${index}`}
-            className="p-4 rounded-lg border bg-amber-500/10 border-amber-500/30 flex gap-3"
-          >
-            <AlertCircle className="w-5 h-5 flex-shrink-0 text-amber-400 mt-0.5" />
-            <div className="flex-1 min-w-0">
-              <p className="text-sm font-semibold text-amber-200">
-                {pattern.type === 'repeated' && 'Repeated characters detected'}
-                {pattern.type === 'sequence' && 'Sequential pattern found'}
-              </p>
-              <p className="text-xs text-amber-300 mt-1">
-                <code className="bg-amber-900/30 px-2 py-1 rounded">{pattern.pattern}</code> at position {pattern.position}
-              </p>
-            </div>
-          </div>
-        ))}
-
-        {/* Low severity */}
-        {lowSeverity.length > 0 && (
-          <div>
-            <p className="text-xs text-text-muted mb-2">ℹ️ Low severity patterns detected:</p>
-            <div className="flex flex-wrap gap-2">
-              {lowSeverity.map((pattern, index) => (
-                <code
-                  key={`low-${index}`}
-                  className="text-xs bg-blue-500/20 border border-blue-500/30 text-blue-300 px-2 py-1 rounded"
-                >
-                  {pattern.pattern}
+    <div className="card h-full p-5 sm:p-6">
+      <h3 className="card-title">Patterns found</h3>
+      {analysis.patterns.length === 0 ? (
+        <p className="mt-4 flex items-start gap-2.5 leading-relaxed text-muted-foreground">
+          <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-accent-strong" aria-hidden />
+          No common password, dictionary word, keyboard walk, sequence, repeat
+          or date detected. That does not prove the password is unique or
+          unleaked — only that it has no obvious pattern.
+        </p>
+      ) : (
+        <ul className="mt-4 space-y-2.5">
+          {analysis.patterns.map((pattern, index) => (
+            <li
+              key={`${pattern.type}-${pattern.start}-${index}`}
+              className="rounded-none border-2 border-border-strong bg-background p-4"
+            >
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="rounded-none border-2 border-border-strong bg-foreground px-2.5 py-1 font-mono text-[11px] font-semibold tracking-[0.12em] text-background uppercase">
+                  {TYPE_LABELS[pattern.type]}
+                </span>
+                <code className="rounded-none border border-border bg-surface px-2 py-1 font-mono text-sm font-semibold break-all text-foreground">
+                  {pattern.match}
                 </code>
-              ))}
-            </div>
-          </div>
-        )}
-      </div>
-
-      {analysis.patterns.length === 0 && (
-        <div className="p-4 bg-emerald-500/10 border border-emerald-500/30 rounded-lg text-center">
-          <p className="text-sm text-emerald-300">✓ No problematic patterns detected!</p>
-        </div>
+                <span
+                  className={`rounded-none border-2 border-current px-2.5 py-1 font-mono text-[11px] font-semibold tracking-[0.12em] uppercase ${SEVERITY_STYLES[pattern.severity]}`}
+                >
+                  {pattern.severity} risk
+                </span>
+              </div>
+              <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{pattern.detail}</p>
+            </li>
+          ))}
+        </ul>
       )}
     </div>
   )

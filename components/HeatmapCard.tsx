@@ -1,53 +1,57 @@
-'use client'
+import type { PasswordAnalysis } from '@/lib/passwordAnalysis'
 
-import { PasswordAnalysis } from '@/lib/passwordAnalysis'
+const CELL_STYLES = {
+  normal: 'bg-surface text-foreground border-border',
+  repeated: 'bg-warning-surface text-warning border-warning/40',
+  pattern: 'bg-danger-surface text-danger border-danger/40',
+} as const
 
 interface HeatmapCardProps {
-  analysis: PasswordAnalysis | null
+  analysis: PasswordAnalysis
+  /** Characters are only shown when the input itself is set to visible. */
+  visible: boolean
 }
 
-export function HeatmapCard({ analysis }: HeatmapCardProps) {
-  if (!analysis) return null
-
+export function HeatmapCard({ analysis, visible }: HeatmapCardProps) {
   return (
-    <div className="glass-card p-8">
-      <h2 className="text-lg font-semibold text-foreground mb-4">Character Uniqueness Heatmap</h2>
-      <p className="text-xs text-text-muted mb-6">
-        Green = Unique, Red = Common. More unique characters reduce predictability.
+    <div className="card h-full p-5 sm:p-6">
+      <h3 className="card-title">Character map</h3>
+      <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
+        Each box is one character. Colour shows whether it is part of a
+        detected pattern or repeats elsewhere.
+        {visible ? '' : ' Characters stay hidden while the input is hidden.'}
       </p>
-
-      <div className="flex flex-wrap gap-2 p-4 bg-white/5 rounded-lg border border-white/10 min-h-24 items-center">
-        {analysis.heatmap.map((data, index) => (
-          <div
+      <div className="mt-4 flex flex-wrap gap-1" aria-label="Per-character pattern map">
+        {analysis.heatmap.map((cell, index) => (
+          <span
             key={index}
-            className="relative group"
-            title={`${data.char} - Uniqueness: ${(data.uniqueness * 100).toFixed(0)}%`}
+            title={
+              cell.state === 'pattern'
+                ? 'Part of a detected pattern'
+                : cell.state === 'repeated'
+                  ? 'This character repeats'
+                  : 'No pattern detected here'
+            }
+            className={`flex h-10 w-9 items-center justify-center rounded-none border-2 font-mono text-sm font-semibold ${CELL_STYLES[cell.state]}`}
           >
-            <div
-              className="w-10 h-10 rounded-lg flex items-center justify-center font-semibold cursor-help transition-transform duration-200 hover:scale-110 border border-white/20"
-              style={{ backgroundColor: data.color + '40' }}
-            >
-              {data.char === ' ' ? '·' : data.char}
-            </div>
-            <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-2 py-1 bg-background rounded text-xs text-foreground whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none border border-white/20">
-              {(data.uniqueness * 100).toFixed(0)}%
-            </div>
-          </div>
+            {visible ? (cell.char === ' ' ? '␣' : cell.char) : '•'}
+          </span>
         ))}
       </div>
-
-      {/* Distribution summary */}
-      <div className="mt-6 pt-6 border-t border-white/10">
-        <p className="text-xs text-text-muted mb-3">
-          💡 <strong>Analysis:</strong> {
-            analysis.heatmap.filter(h => h.uniqueness > 0.7).length > 0
-              ? 'Good character diversity detected. Your password has a good mix of unique and varied characters.'
-              : analysis.heatmap.filter(h => h.uniqueness > 0.4).length > analysis.heatmap.length / 2
-              ? 'Moderate character diversity. Consider adding more variety.'
-              : 'Low character diversity. Consider using more varied characters.'
-          }
-        </p>
-      </div>
+      <ul className="mt-4 flex flex-wrap gap-x-5 gap-y-1.5 font-mono text-[11px] font-semibold tracking-[0.12em] text-muted-foreground uppercase">
+        <li className="flex items-center gap-2">
+          <span aria-hidden className="h-3.5 w-3.5 rounded-none border-2 border-danger/60 bg-danger-surface" />
+          In a pattern
+        </li>
+        <li className="flex items-center gap-2">
+          <span aria-hidden className="h-3.5 w-3.5 rounded-none border-2 border-warning/60 bg-warning-surface" />
+          Repeated character
+        </li>
+        <li className="flex items-center gap-2">
+          <span aria-hidden className="h-3.5 w-3.5 rounded-none border-2 border-border bg-surface" />
+          No pattern
+        </li>
+      </ul>
     </div>
   )
 }

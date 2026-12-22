@@ -1,86 +1,98 @@
-'use client'
+import { ArrowDown, ArrowRight, ShieldCheck } from 'lucide-react'
+import { COMMON_PASSWORDS } from '@/lib/commonPasswords'
 
-import { Lock, Shield } from 'lucide-react'
+const FACTS = [
+  { value: '0', label: 'Passwords sent anywhere' },
+  { value: String(COMMON_PASSWORDS.length), label: 'Common passwords checked on-device' },
+  { value: '4', label: 'Attacker scenarios modelled' },
+]
+
+const SPEC = [
+  { label: 'Mode', value: 'Local only' },
+  { label: 'Data sent', value: '0 bytes' },
+  { label: 'Output', value: 'Entropy / patterns / crack time' },
+  { label: 'Sections', value: '01 — 06' },
+]
 
 export function Hero() {
-  const handleStartAnalyzing = () => {
-    const element = document.getElementById('password-input')
-    if (element) {
-      element.scrollIntoView({ behavior: 'smooth', block: 'start' })
-    }
-  }
-
   return (
-    <div className="relative min-h-[92svh] md:min-h-screen flex flex-col items-center justify-center overflow-hidden px-4 sm:px-6 py-16 sm:py-20">
-      {/* Animated background gradient */}
-      <div className="absolute inset-0 -z-10">
-        <div className="absolute top-0 left-1/4 w-64 h-64 sm:w-96 sm:h-96 bg-primary/20 rounded-full mix-blend-screen filter blur-3xl opacity-20 animate-float-slow"></div>
-        <div className="absolute top-1/2 right-1/4 w-64 h-64 sm:w-96 sm:h-96 bg-secondary/20 rounded-full mix-blend-screen filter blur-3xl opacity-20 animate-float"></div>
-        <div className="absolute bottom-0 left-1/2 w-64 h-64 sm:w-96 sm:h-96 bg-primary/10 rounded-full mix-blend-screen filter blur-3xl opacity-10 animate-float-slow" style={{ animationDelay: '2s' }}></div>
-      </div>
-
-      {/* Floating animated icons */}
-      <div className="absolute top-20 right-20 hidden sm:block opacity-10">
-        <Lock className="w-32 h-32 text-secondary animate-float" style={{ animationDelay: '0s' }} />
-      </div>
-      <div className="absolute bottom-40 left-20 hidden sm:block opacity-10">
-        <Shield className="w-40 h-40 text-primary animate-float-slow" style={{ animationDelay: '1s' }} />
-      </div>
-
-      {/* Main content */}
-      <div className="relative z-10 text-center max-w-4xl mx-auto">
-        {/* Subtitle */}
-        <div className="mb-6 inline-block">
-          <span className="text-xs sm:text-sm font-semibold text-secondary/80 bg-white/5 px-3 sm:px-4 py-2 rounded-full border border-white/10">
-            🔐 Advanced Security Analysis
-          </span>
+    <section id="top" className="border-b-2 border-border-strong">
+      <div className="mx-auto max-w-7xl border-x border-border px-4 pt-8 pb-10 sm:px-6 sm:pt-12 sm:pb-14">
+        <div className="flex flex-wrap items-center gap-x-5 gap-y-2 border-y-2 border-border-strong py-2.5">
+          <p className="eyebrow animate-rise-in">Password Strength Checker</p>
+          <p className="data-label ml-auto hidden sm:block">Est. reading: entropy, not vibes</p>
         </div>
 
-        {/* Main heading */}
-        <h1 className="text-4xl sm:text-5xl md:text-7xl font-bold mb-5 sm:mb-6 bg-gradient-to-r from-foreground via-secondary to-primary bg-clip-text text-transparent animate-gradient-shift">
-          Password Strength Analyzer
-        </h1>
-
-        {/* Description */}
-        <p className="text-sm sm:text-lg md:text-xl text-text-muted mb-8 max-w-2xl mx-auto leading-relaxed px-1 sm:px-0">
-          Instantly analyze your password using advanced security heuristics and receive actionable recommendations to improve its security. All processing happens locally — your data never leaves your device.
-        </p>
-
-        {/* CTA Button */}
-        <div className="flex flex-col sm:flex-row gap-3 sm:gap-4 justify-center mb-12 sm:mb-16">
-          <button onClick={handleStartAnalyzing} className="w-full sm:w-auto px-8 py-4 bg-gradient-to-r from-primary to-primary/80 hover:from-primary/90 hover:to-primary/70 text-white font-semibold rounded-lg transition-all duration-300 transform hover:scale-105 active:scale-95 shadow-lg hover:shadow-xl glow-purple">
-            Start Analyzing
-          </button>
-          <button onClick={handleStartAnalyzing} className="w-full sm:w-auto px-8 py-4 bg-white/5 hover:bg-white/10 border border-white/20 text-foreground font-semibold rounded-lg transition-all duration-300 backdrop-blur-sm">
-            Learn More
-          </button>
-        </div>
-
-        {/* Feature highlights */}
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4 mt-8 sm:mt-12">
-          <div className="glass-card p-4 text-center">
-            <div className="text-3xl mb-2">⚡</div>
-            <p className="text-sm text-foreground font-medium">Real-time Analysis</p>
+        <div className="mt-8 grid grid-cols-1 gap-8 lg:grid-cols-12 lg:gap-10">
+          <div className="lg:col-span-8">
+            <h1 className="animate-rise-in font-heading text-5xl leading-[0.98] font-bold tracking-[-0.04em] text-foreground uppercase sm:text-6xl lg:text-7xl xl:text-8xl">
+              How strong is your password,{' '}
+              <span className="box-decoration-clone bg-accent px-2 text-accent-foreground">
+                really?
+              </span>
+            </h1>
+            <p className="animate-rise-in mt-6 max-w-2xl text-lg leading-relaxed text-muted-foreground">
+              Entropy, pattern detection and honest crack-time estimates —
+              calculated entirely in your browser. Nothing you type is sent,
+              logged or stored. Then generate a better one and learn how to
+              keep accounts safe.
+            </p>
+            <div className="animate-rise-in mt-7 flex flex-wrap gap-2.5">
+              <a href="#check" className="btn-rect btn-rect-primary px-6 py-3.5">
+                01 / Check a password
+                <ArrowDown className="h-4 w-4" aria-hidden />
+              </a>
+              <a href="#generate" className="btn-rect btn-rect-outline px-6 py-3.5">
+                03 / Generate one
+                <ArrowRight className="h-4 w-4" aria-hidden />
+              </a>
+            </div>
+            <p className="mt-6 flex max-w-2xl items-start gap-2.5 border-l-4 border-accent pl-3.5 text-sm leading-relaxed text-muted-foreground">
+              <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-accent-strong" aria-hidden />
+              Good habit: only type a real password into the site it belongs
+              to. Here, try the example passwords or a generated one — the
+              checker never needs your real password to teach you what strong
+              looks like.
+            </p>
           </div>
-          <div className="glass-card p-4 text-center">
-            <div className="text-3xl mb-2">🔒</div>
-            <p className="text-sm text-foreground font-medium">100% Client-Side</p>
-          </div>
-          <div className="glass-card p-4 text-center">
-            <div className="text-3xl mb-2">🎯</div>
-            <p className="text-sm text-foreground font-medium">Smart Recommendations</p>
-          </div>
-        </div>
-      </div>
 
-      {/* Scroll indicator */}
-      <div className="absolute bottom-4 sm:bottom-8 left-1/2 transform -translate-x-1/2 animate-bounce">
-        <div className="text-secondary/50">
-          <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 14l-7 7m0 0l-7-7m7 7V3" />
-          </svg>
+          <aside
+            aria-label="Instrument specification"
+            className="h-fit border-2 border-border-strong bg-card lg:col-span-4"
+          >
+            <p className="border-b-2 border-border-strong bg-foreground px-4 py-2.5 font-mono text-[11px] font-semibold tracking-[0.2em] text-background uppercase">
+              Spec sheet
+            </p>
+            <dl>
+              {SPEC.map((row) => (
+                <div
+                  key={row.label}
+                  className="flex items-baseline justify-between gap-4 border-b border-border px-4 py-3 last:border-b-0"
+                >
+                  <dt className="data-label">{row.label}</dt>
+                  <dd className="text-right font-mono text-sm font-semibold text-foreground">
+                    {row.value}
+                  </dd>
+                </div>
+              ))}
+            </dl>
+          </aside>
         </div>
+
+        <dl className="mt-10 grid grid-cols-1 border-2 border-border-strong bg-card sm:grid-cols-3">
+          {FACTS.map((fact, index) => (
+            <div
+              key={fact.label}
+              className={`flex flex-col px-5 py-4 ${index > 0 ? 'border-t border-border sm:border-t-0 sm:border-l' : ''}`}
+            >
+              <dd className="order-1 font-mono text-4xl font-semibold tracking-[-0.03em] text-foreground">
+                {fact.value}
+              </dd>
+              <dt className="data-label order-2 mt-1.5">{fact.label}</dt>
+            </div>
+          ))}
+        </dl>
       </div>
-    </div>
+    </section>
   )
 }

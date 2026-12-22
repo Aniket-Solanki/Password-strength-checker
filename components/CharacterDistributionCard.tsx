@@ -1,90 +1,52 @@
-'use client'
+import type { PasswordAnalysis } from '@/lib/passwordAnalysis'
 
-import { PasswordAnalysis } from '@/lib/passwordAnalysis'
-
-interface CharacterDistributionCardProps {
-  analysis: PasswordAnalysis | null
-}
-
-export function CharacterDistributionCard({ analysis }: CharacterDistributionCardProps) {
-  if (!analysis) return null
-
-  const { characterDistribution } = analysis
-  const total = analysis.length || 1
-
-  const categories = [
-    {
-      label: 'Uppercase',
-      count: characterDistribution.uppercase,
-      color: 'from-blue-500 to-blue-600',
-      emoji: 'A',
-    },
-    {
-      label: 'Lowercase',
-      count: characterDistribution.lowercase,
-      color: 'from-cyan-500 to-cyan-600',
-      emoji: 'a',
-    },
-    {
-      label: 'Numbers',
-      count: characterDistribution.numbers,
-      color: 'from-purple-500 to-purple-600',
-      emoji: '0',
-    },
-    {
-      label: 'Symbols',
-      count: characterDistribution.symbols,
-      color: 'from-pink-500 to-pink-600',
-      emoji: '!',
-    },
+export function CharacterDistributionCard({ analysis }: { analysis: PasswordAnalysis }) {
+  const { distribution, length, poolSize } = analysis
+  const rows = [
+    { label: 'Lowercase (a-z)', count: distribution.lowercase },
+    { label: 'Uppercase (A-Z)', count: distribution.uppercase },
+    { label: 'Numbers (0-9)', count: distribution.numbers },
+    { label: 'Symbols', count: distribution.symbols },
+    { label: 'Spaces', count: distribution.spaces },
   ]
-
   return (
-    <div className="glass-card p-8">
-      <h2 className="text-lg font-semibold text-foreground mb-6">Character Distribution</h2>
-
-      <div className="space-y-4">
-        {categories.map((category) => {
-          const percentage = (category.count / total) * 100
-
+    <div className="card h-full p-5 sm:p-6">
+      <h3 className="card-title">
+        Character distribution
+      </h3>
+      <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
+        Character pool in use: <strong className="font-mono text-foreground">{poolSize}</strong> possible
+        characters per position. Raw entropy = {length} x log2({poolSize}) ={' '}
+        {analysis.rawEntropy.toFixed(1)} bits before pattern deductions.
+      </p>
+      <ul className="mt-5 space-y-4">
+        {rows.map((row) => {
+          const percent = length === 0 ? 0 : Math.round((row.count / length) * 100)
           return (
-            <div key={category.label}>
-              <div className="flex items-center justify-between mb-2">
-                <div className="flex items-center gap-2">
-                  <span className="text-lg font-bold bg-white/10 w-8 h-8 rounded flex items-center justify-center">
-                    {category.emoji}
-                  </span>
-                  <span className="text-sm font-medium text-foreground">{category.label}</span>
-                </div>
-                <div className="text-right">
-                  <span className="text-sm font-bold text-secondary">{category.count}</span>
-                  <span className="text-xs text-text-muted ml-2">({percentage.toFixed(0)}%)</span>
-                </div>
+            <li key={row.label}>
+              <div className="flex items-baseline justify-between text-sm">
+                <span className="font-mono text-[11px] font-semibold tracking-[0.14em] text-foreground uppercase">{row.label}</span>
+                <span className="font-mono text-muted-foreground">
+                  {row.count} ({percent}%)
+                </span>
               </div>
-
-              {/* Animated bar */}
-              <div className="h-2 bg-white/5 rounded-full overflow-hidden">
+              <div
+                role="meter"
+                aria-label={`${row.label}: ${row.count} of ${length} characters`}
+                aria-valuenow={percent}
+                aria-valuemin={0}
+                aria-valuemax={100}
+                className="mt-1.5 h-3 overflow-hidden rounded-none border border-border-strong bg-background"
+              >
                 <div
-                  className={`h-full bg-gradient-to-r ${category.color} transition-all duration-500`}
-                  style={{ width: `${percentage}%` }}
+                  className="h-full rounded-none bg-accent transition-[width] duration-150"
+                  style={{ width: `${percent}%` }}
                 />
               </div>
-            </div>
+            </li>
           )
         })}
-      </div>
-
-      {/* Summary */}
-      <div className="mt-6 pt-6 border-t border-white/10">
-        <p className="text-xs text-text-muted">
-          💡 <strong>Analysis:</strong>{' '}
-          {characterDistribution.symbols > 0 && characterDistribution.numbers > 0 && characterDistribution.uppercase > 0
-            ? 'Excellent mix of character types! Your password has great diversity.'
-            : characterDistribution.uppercase > 0 && characterDistribution.lowercase > 0 && characterDistribution.numbers > 0
-            ? 'Good character variety, but add symbols for better security.'
-            : 'Limited character types. Add uppercase, lowercase, numbers, and symbols.'}
-        </p>
-      </div>
+      </ul>
     </div>
   )
 }

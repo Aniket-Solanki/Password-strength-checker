@@ -1,65 +1,44 @@
-'use client'
+import { Check, X } from 'lucide-react'
+import type { PasswordAnalysis } from '@/lib/passwordAnalysis'
 
-import { PasswordAnalysis } from '@/lib/passwordAnalysis'
-
-interface ChecklistCardProps {
-  analysis: PasswordAnalysis | null
-}
-
-export function ChecklistCard({ analysis }: ChecklistCardProps) {
-  if (!analysis) return null
-
-  const metCount = analysis.checklist.filter(item => item.met).length
-  const totalCount = analysis.checklist.length
-
+export function ChecklistCard({ analysis }: { analysis: PasswordAnalysis }) {
+  const met = analysis.checklist.filter((item) => item.met).length
   return (
-    <div className="glass-card p-8">
-      <div className="flex items-center justify-between mb-6">
-        <h2 className="text-lg font-semibold text-foreground">Security Checklist</h2>
-        <div className="text-sm font-semibold text-secondary">
-          {metCount}/{totalCount} Criteria
-        </div>
+    <div className="card h-full p-5 sm:p-6">
+      <div className="flex items-baseline justify-between gap-3">
+        <h3 className="card-title">Checklist</h3>
+        <p className="border-2 border-border-strong bg-accent px-2.5 py-1 font-mono text-sm font-semibold text-accent-foreground">
+          {met} / {analysis.checklist.length}
+        </p>
       </div>
-
-      {/* Progress bar */}
-      <div className="mb-6">
-        <div className="h-2 bg-white/5 rounded-full overflow-hidden">
-          <div
-            className="h-full bg-gradient-to-r from-secondary to-primary transition-all duration-500"
-            style={{ width: `${(metCount / totalCount) * 100}%` }}
-          />
-        </div>
-      </div>
-
-      {/* Checklist items */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+      <ul className="mt-4 divide-y divide-border">
         {analysis.checklist.map((item) => (
-          <div
-            key={item.id}
-            className={`flex items-center gap-3 p-3 rounded-lg border transition-all duration-300 ${
-              item.met
-                ? 'bg-emerald-500/10 border-emerald-500/30'
-                : 'bg-white/5 border-white/10'
-            }`}
-          >
-            <div className={`flex-shrink-0 w-6 h-6 rounded-full flex items-center justify-center font-bold ${
-              item.met
-                ? 'bg-emerald-500/20 text-emerald-400'
-                : 'bg-white/10 text-text-muted'
-            }`}>
-              {item.met ? '✓' : '○'}
-            </div>
-            <div className="flex-1 min-w-0">
-              <p className={`text-sm font-medium ${
-                item.met ? 'text-foreground' : 'text-text-muted'
-              }`}>
+          <li key={item.id} className="flex items-start gap-3 py-3 first:pt-0 last:pb-0">
+            <span
+              aria-hidden
+              className={`mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-none border-2 ${
+                item.met
+                  ? 'border-border-strong bg-accent text-accent-foreground'
+                  : 'border-danger bg-danger-surface text-danger'
+              }`}
+            >
+              {item.met ? <Check className="h-3.5 w-3.5" /> : <X className="h-3.5 w-3.5" />}
+            </span>
+            <span>
+              <span className={`font-medium ${item.met ? 'text-foreground' : 'text-muted-foreground'}`}>
                 {item.label}
-              </p>
-            </div>
-            <span className="text-lg flex-shrink-0">{item.icon}</span>
-          </div>
+                <span className="sr-only">{item.met ? ' (met)' : ' (not met)'}</span>
+              </span>
+              <span className="block text-sm text-muted-foreground">{item.hint}</span>
+            </span>
+          </li>
         ))}
-      </div>
+      </ul>
+      <p className="mt-5 border-t-2 border-border pt-4 text-sm leading-relaxed text-muted-foreground">
+        A checklist is guidance, not a law: a long passphrase can be strong
+        without a symbol, and a short password can tick every box and still be
+        weak. Length, randomness and uniqueness matter most.
+      </p>
     </div>
   )
 }
