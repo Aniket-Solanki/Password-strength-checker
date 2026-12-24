@@ -1,65 +1,59 @@
-'use client'
+import { ArrowUp, KeyRound } from 'lucide-react'
 
-import { Shield, Lock } from 'lucide-react'
+const LINKS = [
+  { href: '#check', number: '01', label: 'Check' },
+  { href: '#results', number: '02', label: 'Results' },
+  { href: '#generate', number: '03', label: 'Generate' },
+  { href: '#how-it-works', number: '04', label: 'How scoring works' },
+  { href: '#learn', number: '05', label: 'Learn' },
+  { href: '#privacy', number: '06', label: 'Privacy & FAQ' },
+]
 
 export function Footer() {
   return (
-    <footer className="border-t border-white/10 bg-white/5 backdrop-blur-sm mt-20">
-      <div className="max-w-6xl mx-auto px-4 py-12">
-        {/* Privacy notice */}
-        <div className="mb-12 p-6 bg-white/5 border border-white/10 rounded-lg">
-          <div className="flex gap-4 items-start">
-            <Shield className="w-6 h-6 text-secondary flex-shrink-0 mt-1" />
-            <div>
-              <h3 className="font-semibold text-foreground mb-2">Your Privacy is Protected</h3>
-              <p className="text-sm text-text-muted">
-                All password analysis occurs 100% locally in your browser. No passwords are ever transmitted, logged, stored, or sent to our servers. This is a completely client-side application.
-              </p>
-            </div>
+    <footer className="border-t-2 border-border-strong bg-foreground text-background">
+      <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 sm:py-12">
+        <div className="flex flex-wrap items-start justify-between gap-8">
+          <div className="max-w-md">
+            <p className="flex items-center gap-3 font-heading text-lg font-bold tracking-[-0.02em] uppercase">
+              <span className="flex h-10 w-10 items-center justify-center rounded-none border-2 border-background bg-accent text-accent-foreground">
+                <KeyRound className="h-5 w-5" aria-hidden />
+              </span>
+              Password Strength Checker
+            </p>
+            <p className="mt-3 text-sm leading-relaxed text-background/75">
+              An educational project: entropy, pattern detection and crack-time
+              estimates with stated assumptions. Analysis is local — passwords
+              never leave your device. Estimates are guidance, not guarantees.
+            </p>
           </div>
+          <nav aria-label="Footer sections">
+            <ul className="border-2 border-background/40">
+              {LINKS.map((link) => (
+                <li key={link.href} className="border-b border-background/25 last:border-b-0">
+                  <a
+                    href={link.href}
+                    className="flex items-baseline gap-3 px-4 py-2 font-mono text-[11px] font-semibold tracking-[0.16em] uppercase transition-colors duration-150 hover:bg-accent hover:text-accent-foreground"
+                  >
+                    <span>{link.number}</span>
+                    {link.label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </nav>
         </div>
-
-        {/* Features grid */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mb-12">
-          <div>
-            <h4 className="font-semibold text-foreground mb-2 flex items-center gap-2">
-              <Lock className="w-4 h-4 text-secondary" />
-              Advanced Security
-            </h4>
-            <p className="text-sm text-text-muted">
-              Comprehensive analysis using entropy calculation, pattern detection, and security heuristics.
-            </p>
-          </div>
-
-          <div>
-            <h4 className="font-semibold text-foreground mb-2 flex items-center gap-2">
-              <Lock className="w-4 h-4 text-secondary" />
-              Real-Time Feedback
-            </h4>
-            <p className="text-sm text-text-muted">
-              Instant analysis as you type with actionable recommendations to improve password strength.
-            </p>
-          </div>
-
-          <div>
-            <h4 className="font-semibold text-foreground mb-2 flex items-center gap-2">
-              <Lock className="w-4 h-4 text-secondary" />
-              Built-in Generator
-            </h4>
-            <p className="text-sm text-text-muted">
-              Generate strong passwords with customizable options and immediately analyze their strength.
-            </p>
-          </div>
-        </div>
-
-        {/* Bottom info */}
-        <div className="pt-8 border-t border-white/10 text-center">
-          <p className="text-sm text-text-muted mb-4">
-            Made with <span className="text-red-400">❤</span> for cybersecurity
+        <div className="mt-9 flex flex-wrap items-center justify-between gap-4 border-t-2 border-background/40 pt-6">
+          <p className="font-mono text-[11px] font-semibold tracking-[0.16em] uppercase">
+            Long / random / unique — plus two-factor authentication.
           </p>
-          <p className="text-xs text-text-muted/60">
-            © 2025 Password Strength Analyzer. All rights reserved. | <a href="#" className="text-secondary hover:text-secondary/80">Privacy Policy</a> | <a href="#" className="text-secondary hover:text-secondary/80">Terms of Service</a>
-          </p>
+          <a
+            href="#top"
+            className="btn-rect border-2 border-background px-5 py-2.5 text-background hover:bg-accent hover:text-accent-foreground"
+          >
+            Back to top
+            <ArrowUp className="h-4 w-4" aria-hidden />
+          </a>
         </div>
       </div>
     </footer>

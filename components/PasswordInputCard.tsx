@@ -1,105 +1,123 @@
 'use client'
 
 import { useState } from 'react'
-import { Eye, EyeOff, Copy, Trash2, Zap } from 'lucide-react'
+import { Check, Copy, Eye, EyeOff, Trash2 } from 'lucide-react'
 
 interface PasswordInputCardProps {
   password: string
-  onPasswordChange: (password: string) => void
-  onGenerate: () => void
+  onPasswordChange: (value: string) => void
+  visible: boolean
+  onVisibleChange: (visible: boolean) => void
 }
 
-export function PasswordInputCard({ password, onPasswordChange, onGenerate }: PasswordInputCardProps) {
-  const [showPassword, setShowPassword] = useState(false)
-  const [copied, setCopied] = useState(false)
+const EXAMPLES: Array<{ label: string; value: string }> = [
+  { label: 'Weak example', value: 'sunshine2024' },
+  { label: 'Keyboard example', value: 'qwerty123' },
+  { label: 'Passphrase example', value: 'anchor-tulip-reef-velvet-otter-42' },
+]
 
-  const handleCopy = async () => {
-    if (password) {
+export function PasswordInputCard({
+  password,
+  onPasswordChange,
+  visible,
+  onVisibleChange,
+}: PasswordInputCardProps) {
+  const [copied, setCopied] = useState(false)
+  const [copyError, setCopyError] = useState(false)
+
+  const copy = async () => {
+    try {
       await navigator.clipboard.writeText(password)
       setCopied(true)
-      setTimeout(() => setCopied(false), 2000)
+      setCopyError(false)
+      window.setTimeout(() => setCopied(false), 2000)
+    } catch {
+      setCopyError(true)
     }
-  }
-
-  const handlePaste = async () => {
-    try {
-      const text = await navigator.clipboard.readText()
-      onPasswordChange(text)
-    } catch (err) {
-      console.error('Failed to read clipboard')
-    }
-  }
-
-  const handleClear = () => {
-    onPasswordChange('')
   }
 
   return (
-    <div className="glass-card p-5 sm:p-8 max-w-2xl mx-auto">
-      <label className="block text-sm font-semibold text-foreground mb-3">
-        Enter or Generate a Password
-      </label>
-
-      <div className="relative mb-6">
+    <div className="card p-5 sm:p-6">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <label htmlFor="password-input" className="card-title">
+          Type or paste a password to analyse
+        </label>
+        <span className="border-2 border-border-strong bg-accent px-2.5 py-1 font-mono text-[11px] font-semibold tracking-[0.16em] text-accent-foreground uppercase">
+          Local only
+        </span>
+      </div>
+      <p id="password-input-help" className="mt-1 text-sm leading-relaxed text-muted-foreground">
+        Analysis happens on this device only. Prefer an example or a generated
+        password over one you actually use.
+      </p>
+      <div className="mt-4 flex flex-col gap-2.5 sm:flex-row">
         <input
-          type={showPassword ? 'text' : 'password'}
+          id="password-input"
+          type={visible ? 'text' : 'password'}
           value={password}
-          onChange={(e) => onPasswordChange(e.target.value)}
-          placeholder="Type your password here or generate one..."
-          className="w-full px-4 py-4 pr-14 bg-white/5 border border-white/10 rounded-lg text-base text-foreground placeholder:text-text-muted focus:outline-none focus:border-secondary/50 focus:ring-2 focus:ring-secondary/20 transition-all duration-200"
+          onChange={(event) => onPasswordChange(event.target.value)}
+          placeholder="e.g. try an example below"
+          autoComplete="off"
+          autoCapitalize="off"
+          autoCorrect="off"
+          spellCheck={false}
+          aria-describedby="password-input-help"
+          className="input-field min-w-0 flex-1 font-mono text-base sm:text-lg"
         />
-
-        <div className="absolute right-2.5 top-1/2 transform -translate-y-1/2 flex gap-2">
+        <div className="flex flex-wrap gap-2">
           <button
-            onClick={() => setShowPassword(!showPassword)}
-            className="p-2.5 hover:bg-white/10 rounded-lg transition-colors duration-200"
-            aria-label={showPassword ? 'Hide password' : 'Show password'}
+            type="button"
+            onClick={() => onVisibleChange(!visible)}
+            aria-pressed={visible}
+            className="btn-rect btn-rect-ghost flex-1 px-4 py-2.5 sm:flex-none"
           >
-            {showPassword ? (
-              <EyeOff className="w-5 h-5 text-text-muted" />
-            ) : (
-              <Eye className="w-5 h-5 text-text-muted" />
-            )}
+            {visible ? <EyeOff className="h-4 w-4" aria-hidden /> : <Eye className="h-4 w-4" aria-hidden />}
+            {visible ? 'Hide' : 'Show'}
+          </button>
+          <button
+            type="button"
+            onClick={copy}
+            disabled={password.length === 0}
+            className="btn-rect btn-rect-ghost px-4 py-2.5 disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            {copied ? <Check className="h-4 w-4" aria-hidden /> : <Copy className="h-4 w-4" aria-hidden />}
+            {copied ? 'Copied' : 'Copy'}
+          </button>
+          <button
+            type="button"
+            onClick={() => onPasswordChange('')}
+            disabled={password.length === 0}
+            className="btn-rect btn-rect-ghost px-4 py-2.5 disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            <Trash2 className="h-4 w-4" aria-hidden />
+            Clear
           </button>
         </div>
       </div>
-
-      {/* Action buttons */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-3">
-        <button
-          onClick={onGenerate}
-          className="flex items-center justify-center gap-2 px-3 sm:px-4 py-3 bg-primary/20 hover:bg-primary/30 border border-primary/30 rounded-lg text-sm sm:text-base text-foreground font-medium transition-all duration-200 min-h-11"
-        >
-          <Zap className="w-4 h-4" />
-          <span className="hidden sm:inline">Generate</span>
-          <span className="sm:hidden">Gen</span>
-        </button>
-
-        <button
-          onClick={handlePaste}
-          className="px-3 sm:px-4 py-3 bg-white/5 hover:bg-white/10 border border-white/10 rounded-lg text-sm sm:text-base text-foreground font-medium transition-all duration-200 min-h-11"
-        >
-          Paste
-        </button>
-
-        <button
-          onClick={handleCopy}
-          disabled={!password}
-          className="flex items-center justify-center gap-2 px-3 sm:px-4 py-3 bg-secondary/20 hover:bg-secondary/30 border border-secondary/30 rounded-lg text-sm sm:text-base text-foreground font-medium transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed min-h-11"
-        >
-          <Copy className="w-4 h-4" />
-          {copied ? 'Copied!' : 'Copy'}
-        </button>
-
-        <button
-          onClick={handleClear}
-          disabled={!password}
-          className="flex items-center justify-center gap-2 px-3 sm:px-4 py-3 bg-red-500/20 hover:bg-red-500/30 border border-red-500/30 rounded-lg text-sm sm:text-base text-foreground font-medium transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed min-h-11"
-        >
-          <Trash2 className="w-4 h-4" />
-          <span className="hidden sm:inline">Clear</span>
-          <span className="sm:hidden">Clr</span>
-        </button>
+      <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 font-mono text-[11px] font-semibold tracking-[0.14em] text-muted-foreground uppercase">
+        <span aria-live="polite">
+          {password.length === 0
+            ? 'Nothing typed yet.'
+            : `${password.length} character${password.length === 1 ? '' : 's'}`}
+        </span>
+        {copyError ? (
+          <span role="alert" className="font-sans text-sm font-medium tracking-normal text-danger normal-case">
+            Copy was blocked by the browser. Select the text and copy manually.
+          </span>
+        ) : null}
+      </div>
+      <div className="mt-5 flex flex-wrap items-center gap-2 border-t-2 border-border pt-5">
+        <span className="data-label mr-1">Examples /</span>
+        {EXAMPLES.map((example) => (
+          <button
+            key={example.label}
+            type="button"
+            onClick={() => onPasswordChange(example.value)}
+            className="rounded-none border-2 border-border px-3.5 py-2 font-mono text-[11px] font-semibold tracking-[0.12em] text-foreground uppercase transition-colors duration-150 hover:border-border-strong hover:bg-accent hover:text-accent-foreground"
+          >
+            {example.label}
+          </button>
+        ))}
       </div>
     </div>
   )
